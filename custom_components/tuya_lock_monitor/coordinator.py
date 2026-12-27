@@ -401,8 +401,13 @@ class TuyaLockCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         old = self._unlock_reset_unsubs.pop(key, None)
         if old is not None:
             old()  # type: ignore[operator]
+
+        @callback
+        def clear_event(_now: object) -> None:
+            self._async_clear_unlock(key)
+
         self._unlock_reset_unsubs[key] = async_call_later(
-            self.hass, 1, lambda _now, k=key: self._async_clear_unlock(k)
+            self.hass, 1, clear_event
         )
 
     @callback
